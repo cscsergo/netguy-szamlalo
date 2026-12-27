@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Számláló">
+<meta name="theme-color" content="#1a0a18">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>NetguY Számláló</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0a18;color:#fff;font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,input{font-family:inherit;color:#fff}
+button{cursor:pointer}
+#lvl{position:fixed;left:0;right:0;top:0;height:120%;transition:transform .6s cubic-bezier(.2,1.5,.4,1)}
+.wave{position:absolute;left:0;width:200%;height:60px}
+.w2{top:-34px;animation:wave 7s linear infinite reverse}
+.w1{top:-10px;animation:wave 4s linear infinite}
+.f2,.f1{position:absolute;left:0;right:0;bottom:0}
+.f2{top:25px;background:#8f1f52}
+.f1{top:49px;background:linear-gradient(#e8434a,#c92f63 45%,#6d1650)}
+.bub{position:absolute;border-radius:50%;background:#ff9a7a;animation:rise 5s ease-in infinite;opacity:0}
+@keyframes wave{to{transform:translateX(-50%)}}
+@keyframes rise{20%{opacity:.8}100%{transform:translateY(-190px);opacity:0}}
+#tap{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+main{position:relative;pointer-events:none;height:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center}
+h1{margin:0;font-size:15px;font-weight:500;letter-spacing:4px}
+#num{margin-top:4vh;font-size:220px;font-weight:800;line-height:1;letter-spacing:-.03em;text-shadow:0 10px 0 #0005;white-space:nowrap}
+#plus{margin-top:8vh;width:120px;height:120px;flex:none;border-radius:50%;background:#1a0a18b3;border:2px solid #fffa;display:flex;align-items:center;justify-content:center}
+#hint{margin-top:14px;font-size:14px;font-weight:500;background:#1a0a18cc;padding:6px 14px;border-radius:20px}
+.bar{display:flex;width:100%;pointer-events:auto}
+#steps{margin-top:auto;justify-content:space-between;align-items:center;background:#1a0a18e6;padding:6px 8px 6px 14px;border-radius:30px;font-size:14px;font-weight:500}
+.s{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:#ffffff1f;font-size:17px;font-weight:800}
+.s[aria-pressed=true]{background:#fff;color:#1a0a18}
+#custom{width:64px;height:44px;border-radius:22px;border:1px solid #fff7;background:transparent;text-align:center;font-size:16px;font-weight:800;-webkit-user-select:text;user-select:text}
+#custom.on{background:#fff;color:#1a0a18}
+#custom::placeholder{color:#fffc}
+#actions{margin-top:14px;gap:14px}
+#actions button{flex:1;height:60px;border-radius:20px;border:1px solid #fff5;background:#1a0a18e6;font-size:16px;font-weight:500}
+#actions #dec{font-size:22px;font-weight:800}
+#actions #clear.sure{background:#fff;color:#1a0a18;font-weight:800}
+@media (max-height:700px){#plus{margin-top:4vh;width:90px;height:90px}#num{margin-top:2vh}}
+@media (prefers-reduced-motion:reduce){#lvl{transition:none}.wave,.bub{animation:none}}
+</style>
+</head>
+<body>
+<div id="lvl" aria-hidden="true">
+<svg class="wave w2" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30C65 0 130 0 195 30S325 60 390 30S520 0 585 30S715 60 780 30V60H0Z" fill="#8f1f52"/></svg>
+<div class="f2"></div>
+<svg class="wave w1" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30C65 60 130 60 195 30S325 0 390 30S520 60 585 30S715 0 780 30V60H0Z" fill="#e8434a"/></svg>
+<div class="f1"></div>
+<div class="bub" style="left:15%;top:300px;width:18px;height:18px"></div>
+<div class="bub" style="left:77%;top:380px;width:30px;height:30px;animation-delay:1.6s"></div>
+<div class="bub" style="left:49%;top:340px;width:12px;height:12px;animation-delay:3s"></div>
+</div>
+<button id="tap" type="button" aria-label="Növelés a beállított lépéssel"></button>
+<main>
+<h1>NETGUY SZÁMLÁLÓ</h1>
+<div id="num" aria-live="polite">0</div>
+<div id="plus"><svg width="46%" height="46%" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 4V52M4 28H52" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+<div id="hint"></div>
+<div class="bar" id="steps"><span>Lépés</span>
+<button class="s" type="button" data-v="1">1</button><button class="s" type="button" data-v="2">2</button><button class="s" type="button" data-v="5">5</button><button class="s" type="button" data-v="10">10</button>
+<input id="custom" type="text" inputmode="numeric" maxlength="3" placeholder="más" aria-label="Egyéni lépés">
+</div>
+<div class="bar" id="actions"><button id="clear" type="button">Nullázás</button><button id="dec" type="button"></button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), KEY = 'netguy-szamlalo', MAX = 999999;
+let st = { n: 0, step: 1, custom: false };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Number.isInteger(s.n) && Number.isInteger(s.step) && s.step > 0) st = s; } catch (e) {}
+function draw() {
+  const t = String(st.n);
+  $('num').textContent = t;
+  $('num').style.fontSize = Math.min(220, innerHeight * .27, Math.min(innerWidth, 480) * .92 / (t.length * .58)) + 'px';
+  const fill = st.n === 0 ? 0 : (st.n % 50 || 50) / 50;
+  $('lvl').style.transform = 'translateY(' + (innerHeight * (.95 - fill * .75)) + 'px)';
+  $('hint').textContent = 'Koppints bárhová: +' + st.step;
+  $('dec').textContent = '−' + st.step;
+  document.querySelectorAll('.s').forEach(b => b.setAttribute('aria-pressed', !st.custom && +b.dataset.v === st.step));
+  $('custom').className = st.custom ? 'on' : '';
+  if (document.activeElement !== $('custom')) $('custom').value = st.custom ? st.step : '';
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+}
+let timer;
+function disarm() { clearTimeout(timer); $('clear').classList.remove('sure'); $('clear').textContent = 'Nullázás'; }
+function add(d) { disarm(); st.n = Math.max(0, Math.min(MAX, st.n + d)); draw(); }
+$('tap').onclick = () => { if (document.activeElement === $('custom')) return $('custom').blur(); add(st.step); };
+$('tap').onpointerdown = e => e.preventDefault();
+$('dec').onclick = () => add(-st.step);
+$('clear').onclick = () => {
+  if ($('clear').classList.contains('sure')) { disarm(); st.n = 0; draw(); return; }
+  $('clear').classList.add('sure'); $('clear').textContent = 'Biztos?'; timer = setTimeout(disarm, 2500);
+};
+document.querySelectorAll('.s').forEach(b => b.onclick = () => { st.step = +b.dataset.v; st.custom = false; $('custom').blur(); draw(); });
+$('custom').oninput = e => {
+  e.target.value = e.target.value.replace(/\D/g, '');
+  const v = +e.target.value; st.custom = v > 0; st.step = v || 1; draw();
+};
+$('custom').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('custom').onblur = () => draw();
+addEventListener('resize', () => { if (document.activeElement !== $('custom')) draw(); });
+draw();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
